@@ -13,6 +13,7 @@
 | [grafana](grafana) | Grafana — dashboards for metrics and logs |
 | [home-assistant](home-assistant) | Home Assistant — home automation platform |
 | [immich](immich) | Self-hosted photo/video backup |
+| [loki](loki) | Loki + Alloy — log database and collector for Grafana (Vultr VPS web and mail logs) |
 | [mosquitto](mosquitto) | Mosquitto — MQTT message broker |
 | [movie-inventory](movie-inventory) | My own app for cataloguing my movie & show collection |
 | [plex](plex) | Plex media server |

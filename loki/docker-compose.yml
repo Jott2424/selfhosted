@@ -1,0 +1,36 @@
+services:
+  loki:
+    container_name: p_loki
+    image: grafana/loki:latest
+    restart: unless-stopped
+    command: -config.file=/etc/loki/loki-config.yaml
+    environment:
+      TZ: America/New_York
+    volumes:
+      - /mnt/Vault/Homelab/Portainer/Stacks/Loki/prod/config/loki-config.yaml:/etc/loki/loki-config.yaml:ro
+      - /mnt/Vault/Homelab/Portainer/Stacks/Loki/prod/data:/loki
+    # API for Grafana at http://<host-ip>:53100
+    ports:
+      - "53100:3100"
+
+  alloy:
+    container_name: p_alloy
+    image: grafana/alloy:latest
+    restart: unless-stopped
+    user: "0:0"  # the pulled maillog copies are root-only (mode 640); the log mount itself is read-only
+    depends_on:
+      - loki
+    command:
+      - run
+      - --server.http.listen-addr=0.0.0.0:12345
+      - --storage.path=/var/lib/alloy/data
+      - /etc/alloy/config.alloy
+    environment:
+      TZ: America/New_York
+    volumes:
+      - /mnt/Vault/Homelab/Portainer/Stacks/Loki/prod/config/config.alloy:/etc/alloy/config.alloy:ro
+      - /mnt/Vault/Homelab/Portainer/Stacks/Loki/prod/alloy-data:/var/lib/alloy/data  # read positions, so restarts don't re-send old lines
+      - /mnt/Vault/Homelab/Logs/Vultr/sync:/logs/vultr:ro                               # logs pulled from the VPS
+    # Alloy debug UI (pipeline status) at http://<host-ip>:53145
+    ports:
+      - "53145:12345"

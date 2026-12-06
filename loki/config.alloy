@@ -1,0 +1,69 @@
+// Copy to /mnt/Vault/Homelab/Portainer/Stacks/Loki/prod/config/config.alloy
+//
+// Tails the Vultr VPS logs pulled into /mnt/Vault/Homelab/Logs/Vultr/sync (mounted at /logs/vultr)
+// and sends new lines to Loki. Only the live files are read: the dated .gz files are copies of
+// lines already sent, so reading them would count everything twice.
+
+local.file_match "vultr" {
+  path_targets = [
+    {"__path__" = "/logs/vultr/web/access.log", "job" = "httpd",       "host" = "joshott.dev"},
+    {"__path__" = "/logs/vultr/web/error.log",  "job" = "httpd_error", "host" = "joshott.dev"},
+    {"__path__" = "/logs/vultr/mail/maillog",   "job" = "maillog",     "host" = "joshott.dev"},
+  ]
+  sync_period = "60s"
+}
+
+loki.source.file "vultr" {
+  targets       = local.file_match.vultr.targets
+  forward_to    = [loki.process.vultr.receiver]
+  tail_from_end = false
+}
+
+loki.process "vultr" {
+  // Web requests (OpenBSD httpd, "combined" style, prefixed with the server name):
+  // joshott.dev 1.2.3.4 - - [05/Dec/2026:23:58:36 +0000] "GET / HTTP/1.1" 200 1080 "https://ref/" "Mozilla/5.0 ..."
+  // Older lines from before the switch to "combined" have no referrer/agent, and bots send junk
+  // requests that httpd logs as "<UNKNOWN> ", so only the time and status are required.
+  stage.match {
+    selector = "{job=\"httpd\"}"
+
+    stage.regex {
+      expression = `^(?P<vhost>\S+) (?P<ip>\S+) \S+ \S+ \[(?P<ts>[^\]]+)\] "(?:(?P<method>[A-Z]+) (?P<path>\S+)[^"]*|[^"]*)" (?P<status>\d{3}) (?P<bytes>\S+)`
+    }
+
+    // Use the time from the log line, not the time Alloy read it (pulls are up to an hour late)
+    stage.timestamp {
+      source = "ts"
+      format = "02/Jan/2006:15:04:05 -0700"
+    }
+
+    // status is the only label (few values, handy for filtering 404s/500s);
+    // everything else is pulled out at query time with `| pattern` (see README)
+    stage.labels {
+      values = { status = "" }
+    }
+  }
+
+  // Mail log (syslog, server clock is UTC): "Dec  5 23:35:35 joshott smtpd[98949]: ..."
+  stage.match {
+    selector = "{job=\"maillog\"}"
+
+    stage.regex {
+      expression = `^(?P<ts>[A-Z][a-z]{2} [ \d]\d \d\d:\d\d:\d\d) `
+    }
+
+    stage.timestamp {
+      source   = "ts"
+      format   = "Jan _2 15:04:05"
+      location = "UTC"
+    }
+  }
+
+  forward_to = [loki.write.local.receiver]
+}
+
+loki.write "local" {
+  endpoint {
+    url = "http://loki:3100/loki/api/v1/push"
+  }
+}
