@@ -1,0 +1,16 @@
+# Copy to /mnt/Vault/Homelab/Portainer/Stacks/Prometheus/prod/config/prometheus.yml
+global:
+  scrape_interval: 30s
+
+scrape_configs:
+  # Vultr VPS (joshott.dev), node_exporter reached through the SSH tunnel container
+  - job_name: vultr
+    static_configs:
+      - targets: ["vultr-tunnel:9100"]
+        labels:
+          instance: joshott.dev
+
+  # Prometheus itself
+  - job_name: prometheus
+    static_configs:
+      - targets: ["localhost:9090"]

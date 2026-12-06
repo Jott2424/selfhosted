@@ -1,0 +1,15 @@
+services:
+  grafana:
+    container_name: p_grafana
+    image: grafana/grafana:latest
+    restart: unless-stopped
+    environment:
+      TZ: America/New_York
+      GF_USERS_ALLOW_SIGN_UP: "false"
+      GF_ANALYTICS_REPORTING_ENABLED: "false"
+      GF_ANALYTICS_CHECK_FOR_UPDATES: "false"
+    volumes:
+      - /mnt/Vault/Homelab/Portainer/Stacks/Grafana/prod/data:/var/lib/grafana
+    # Web UI available at http://<host-ip>:53000
+    ports:
+      - "53000:3000"

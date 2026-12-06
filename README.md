@@ -10,11 +10,13 @@
 | [envelopes](envelopes) | My own envelope-budgeting app |
 | [gramps](gramps) | Gramps Web — genealogy / family tree software |
 | [frigate](frigate) | Frigate — NVR with local AI object detection |
+| [grafana](grafana) | Grafana — dashboards for metrics and logs |
 | [home-assistant](home-assistant) | Home Assistant — home automation platform |
 | [immich](immich) | Self-hosted photo/video backup |
 | [mosquitto](mosquitto) | Mosquitto — MQTT message broker |
 | [movie-inventory](movie-inventory) | My own app for cataloguing my movie & show collection |
 | [plex](plex) | Plex media server |
+| [prometheus](prometheus) | Prometheus — metrics database, scrapes the Vultr VPS (joshott.dev) over an SSH tunnel |
 | [project_management](project_management) | Kanboard, for personal project tracking |
 | [proxmox-vms](proxmox-vms) | Terraform provisioning for VMs on the R630 (Postgres + Pokémon battle simulation nodes) |
 | [seaweedfs](seaweedfs) | SeaweedFS — S3-compatible object store, the MinIO replacement |

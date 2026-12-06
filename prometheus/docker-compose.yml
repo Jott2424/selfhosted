@@ -1,0 +1,43 @@
+services:
+  vultr-tunnel:
+    container_name: p_vultr_tunnel
+    image: alpine:3.22
+    restart: unless-stopped
+    # Holds an SSH tunnel to node_exporter on the Vultr VPS (joshott.dev, 127.0.0.1:9100).
+    # The key is restricted on the VPS to this single port forward: no shell, no other ports.
+    # Prometheus scrapes it inside this stack as vultr-tunnel:9100 (not published on the host).
+    command: >
+      sh -c "apk add --no-cache openssh-client &&
+             exec ssh -N
+             -i /keys/truenas_tunnel
+             -o IdentitiesOnly=yes
+             -o UserKnownHostsFile=/keys/known_hosts
+             -o StrictHostKeyChecking=yes
+             -o ExitOnForwardFailure=yes
+             -o ServerAliveInterval=30
+             -o ServerAliveCountMax=3
+             -L 0.0.0.0:9100:127.0.0.1:9100
+             metrics@joshott.dev"
+    environment:
+      TZ: America/New_York
+    volumes:
+      - /mnt/Vault/Homelab/Portainer/Stacks/Prometheus/prod/ssh:/keys:ro
+
+  prometheus:
+    container_name: p_prometheus
+    image: prom/prometheus:latest
+    restart: unless-stopped
+    depends_on:
+      - vultr-tunnel
+    command:
+      - --config.file=/etc/prometheus/prometheus.yml
+      - --storage.tsdb.path=/prometheus
+      - --storage.tsdb.retention.time=1y
+    environment:
+      TZ: America/New_York
+    volumes:
+      - /mnt/Vault/Homelab/Portainer/Stacks/Prometheus/prod/config:/etc/prometheus:ro
+      - /mnt/Vault/Homelab/Portainer/Stacks/Prometheus/prod/data:/prometheus
+    # Web UI / API available at http://<host-ip>:59090
+    ports:
+      - "59090:9090"
