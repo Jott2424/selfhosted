@@ -10,6 +10,6 @@ services:
       GF_ANALYTICS_CHECK_FOR_UPDATES: "false"
     volumes:
       - /mnt/Vault/Homelab/Portainer/Stacks/Grafana/prod/data:/var/lib/grafana
-    # Web UI available at http://<host-ip>:53000
+    # Web UI available at http://<host-ip>:53030
     ports:
-      - "53000:3000"
+      - "53030:3000"
