@@ -17,6 +17,7 @@
 | [mosquitto](mosquitto) | Mosquitto — MQTT message broker |
 | [movie-inventory](movie-inventory) | My own app for cataloguing my movie & show collection |
 | [plex](plex) | Plex media server |
+| [prefect](prefect) | Prefect — scheduler and web UI for my Python jobs |
 | [prometheus](prometheus) | Prometheus — metrics database, scrapes the Vultr VPS (joshott.dev) over an SSH tunnel |
 | [project_management](project_management) | Kanboard, for personal project tracking |
 | [proxmox-vms](proxmox-vms) | Terraform provisioning for VMs on the R630 (Postgres + Pokémon battle simulation nodes) |

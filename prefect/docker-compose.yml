@@ -1,0 +1,36 @@
+# General-purpose Prefect: server (web UI) plus a runner that executes your Python jobs.
+services:
+  p_prefect-server:
+    container_name: p_prefect-server
+    image: prefecthq/prefect:3-latest
+    command: prefect server start --host 0.0.0.0
+    restart: unless-stopped
+    ports:
+      - "54200:4200"
+    environment:
+      # The address your browser uses to reach the API.
+      PREFECT_UI_API_URL: http://192.168.1.3:54200/api
+    volumes:
+      - /mnt/Vault/Homelab/Portainer/Stacks/Prefect/prod/server:/root/.prefect
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:4200/api/health')"]
+      interval: 10s
+      timeout: 5s
+      retries: 30
+
+  p_prefect-runner:
+    container_name: p_prefect-runner
+    image: prefecthq/prefect:3-latest
+    # A worker on the "default" work pool, which it creates on first start.
+    command: prefect worker start --pool default --type process
+    restart: unless-stopped
+    depends_on:
+      p_prefect-server:
+        condition: service_healthy
+    environment:
+      PREFECT_API_URL: http://p_prefect-server:4200/api
+      TZ: America/New_York
+    working_dir: /flows
+    volumes:
+      # Your Python jobs go here.
+      - /mnt/Vault/Homelab/Portainer/Stacks/Prefect/prod/runner:/flows
