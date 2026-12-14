@@ -1,6 +1,7 @@
 services:
   p_plex01:
-    image: lscr.io/linuxserver/plex@sha256:01a53d9c7adcbb3701fbb0a4230c0a37c85453759b6b05a67356c3c7a09de08d
+    image: lscr.io/linuxserver/plex:latest
+    pull_policy: always
     container_name: p_plex01
     network_mode: host
     environment:
