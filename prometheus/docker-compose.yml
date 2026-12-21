@@ -6,18 +6,20 @@ services:
     # Holds an SSH tunnel to node_exporter on the Vultr VPS (joshott.dev, 127.0.0.1:9100).
     # The key is restricted on the VPS to this single port forward: no shell, no other ports.
     # Prometheus scrapes it inside this stack as vultr-tunnel:9100 (not published on the host).
-    command: >
-      sh -c "apk add --no-cache openssh-client &&
-             exec ssh -N
-             -i /keys/truenas_tunnel
-             -o IdentitiesOnly=yes
-             -o UserKnownHostsFile=/keys/known_hosts
-             -o StrictHostKeyChecking=yes
-             -o ExitOnForwardFailure=yes
-             -o ServerAliveInterval=30
-             -o ServerAliveCountMax=3
-             -L 0.0.0.0:9100:127.0.0.1:9100
-             metrics@joshott.dev"
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - |
+        apk add --no-cache openssh-client
+        exec ssh -N \
+          -i /keys/truenas_tunnel \
+          -o IdentitiesOnly=yes \
+          -o UserKnownHostsFile=/keys/known_hosts \
+          -o StrictHostKeyChecking=yes \
+          -o ExitOnForwardFailure=yes \
+          -o ServerAliveInterval=30 \
+          -o ServerAliveCountMax=3 \
+          -L 0.0.0.0:9100:127.0.0.1:9100 \
+          metrics@joshott.dev
     environment:
       TZ: America/New_York
     volumes:
